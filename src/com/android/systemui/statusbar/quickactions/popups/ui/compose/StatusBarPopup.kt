@@ -284,26 +284,25 @@ fun StatusBarPopup(
                     blur.snapTo(0f)
                     alpha.snapTo(1f)
                     coroutineScope {
-                        launch { cardShiftX.animateTo(0f, tween(300, easing = CosCardGrow)) }
-                        launch { translationY.animateTo(0f, tween(300, easing = CosCardGrow)) }
-                        launch { reveal.animateTo(1f, tween(300, easing = CosCardGrow)) }
-                        launch { veil.animateTo(0f, tween(200, delayMillis = 100, easing = CosCardEase)) }
+                        val openSpring = spring<Float>(dampingRatio = 0.78f, stiffness = 360f)
+                        launch { cardShiftX.animateTo(0f, openSpring) }
+                        launch { translationY.animateTo(0f, openSpring) }
+                        launch { reveal.animateTo(1f, openSpring) }
+                        launch { veil.animateTo(0f, spring(dampingRatio = 1f, stiffness = 500f)) }
                         for (scale in listOf(scaleX, scaleY)) {
-                            launch {
-                                scale.animateTo(1.03f, tween(300, easing = CosCardGrow))
-                                scale.animateTo(1f, tween(300, easing = CosCardEase))
-                            }
+                            launch { scale.animateTo(1f, openSpring) }
                         }
                     }
                 } else if (!isVisible) {
                     coroutineScope {
+                        val closeSpring = spring<Float>(dampingRatio = 0.88f, stiffness = 460f)
                         for (scale in listOf(scaleX, scaleY)) {
-                            launch { scale.animateTo(0.4f, tween(400, easing = CosCardEase)) }
+                            launch { scale.animateTo(0.4f, closeSpring) }
                         }
-                        launch { cardShiftX.animateTo(fromX, tween(400, easing = CosCardMove)) }
-                        launch { translationY.animateTo(fromY, tween(400, easing = CosCardMove)) }
-                        launch { reveal.animateTo(0f, tween(400, easing = CosCardEase)) }
-                        veil.animateTo(1f, tween(200, easing = CosCardEase))
+                        launch { cardShiftX.animateTo(fromX, closeSpring) }
+                        launch { translationY.animateTo(fromY, closeSpring) }
+                        launch { reveal.animateTo(0f, closeSpring) }
+                        veil.animateTo(1f, spring(dampingRatio = 1f, stiffness = 520f))
                     }
                 }
                 return@LaunchedEffect
@@ -748,11 +747,12 @@ private val FluidCardCorner = 32.dp
 internal const val FluidCardCloseMillis = 380
 
 /** iOS opens the island with a lively spring: it overshoots a few percent and settles. */
-private val FluidOpenSpring = spring<Float>(dampingRatio = 0.68f, stiffness = 230f)
+private val FluidOpenSpring =
+    spring<Float>(dampingRatio = 0.78f, stiffness = 360f, visibilityThreshold = 0.001f)
 
 /** Closing is quicker and nearly critically damped; the island itself bounces as it lands. */
 private val FluidCloseSpring =
-    spring<Float>(dampingRatio = 0.9f, stiffness = 380f, visibilityThreshold = 0.002f)
+    spring<Float>(dampingRatio = 0.88f, stiffness = 460f, visibilityThreshold = 0.001f)
 
 /** The card's content shows over the middle of the morph, gone near the island on both ways. */
 private fun fluidContentAlpha(morph: Float): Float = ((morph - 0.15f) / 0.5f).coerceIn(0f, 1f)
@@ -780,8 +780,8 @@ private class IslandMorphShape(
         fun mix(a: Float, b: Float) = a + (b - a) * f
         val left = mix(from.left, 0f)
         val top = mix(from.top, 0f)
-        val right = mix(from.right, size.width)
-        val bottom = mix(from.bottom, size.height)
+        val right = maxOf(left, mix(from.right, size.width))
+        val bottom = maxOf(top, mix(from.bottom, size.height))
         val r = minOf(mix(from.height / 2f, cornerPx), (right - left) / 2f, (bottom - top) / 2f)
         return Outline.Rounded(RoundRect(left, top, right, bottom, CornerRadius(r.coerceAtLeast(0f))))
     }

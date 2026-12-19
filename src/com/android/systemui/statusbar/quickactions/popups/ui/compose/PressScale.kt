@@ -17,7 +17,6 @@
 package com.android.systemui.statusbar.quickactions.popups.ui.compose
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.getValue
@@ -30,13 +29,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.launch
 
-private val PressDownSpring = spring<Float>(stiffness = Spring.StiffnessMediumLow)
+private val PressDownSpring =
+    spring<Float>(dampingRatio = 0.85f, stiffness = 600f)
 private val ReleaseSpring =
-    spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+    spring<Float>(dampingRatio = 0.68f, stiffness = 420f)
 
 fun Modifier.pressScale(
     enabled: Boolean = true,
-    pressedScale: Float = 0.90f,
+    pressedScale: Float = 0.94f,
     onClick: () -> Unit,
 ): Modifier = composed {
     val scale = remember { Animatable(1f) }

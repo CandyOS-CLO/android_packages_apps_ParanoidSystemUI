@@ -168,9 +168,9 @@ private fun StackedCard(
     LaunchedEffect(stackVisible) {
         if (stackVisible) {
             delay(StackStaggerBaseMs + index * StackStaggerMs)
-            open.animateTo(1f, tween(StackCardInMs, easing = CosCardGrow))
+            open.animateTo(1f, spring(dampingRatio = 0.80f, stiffness = 380f))
         } else if (index > 0) {
-            open.animateTo(0f, tween(StackCardOutMs, easing = CosCardEase))
+            open.animateTo(0f, spring(dampingRatio = 0.88f, stiffness = 440f))
         }
     }
 
@@ -192,13 +192,13 @@ private fun StackedCard(
         modifier =
             Modifier.zIndex(-index.toFloat()).onPlaced { topInStack = it.positionInParent().y },
         enter =
-            expandVertically(spring(dampingRatio = 0.9f, stiffness = 380f), Alignment.Top) +
-                fadeIn(tween(220, delayMillis = 80)) +
-                scaleIn(tween(320, easing = CosCardGrow), initialScale = 0.92f),
+            expandVertically(spring(dampingRatio = 0.84f, stiffness = 380f), Alignment.Top) +
+                fadeIn(spring(dampingRatio = 1f, stiffness = 420f)) +
+                scaleIn(spring(dampingRatio = 0.80f, stiffness = 380f), initialScale = 0.92f),
         exit =
-            shrinkVertically(tween(320, easing = CosCardEase), Alignment.Top) +
-                fadeOut(tween(160)) +
-                scaleOut(tween(260, easing = CosCardEase), targetScale = 0.92f),
+            shrinkVertically(spring(dampingRatio = 0.88f, stiffness = 440f), Alignment.Top) +
+                fadeOut(spring(dampingRatio = 1f, stiffness = 500f)) +
+                scaleOut(spring(dampingRatio = 0.88f, stiffness = 440f), targetScale = 0.92f),
     ) {
         Box(
             modifier =
@@ -224,13 +224,13 @@ private fun StackedCard(
                                     if (abs(offset) > width * StackDismissFraction) {
                                         swipe.animateTo(
                                             sign(offset) * width,
-                                            tween(180, easing = CosCardEase),
+                                            spring(dampingRatio = 0.82f, stiffness = 460f),
                                         )
                                         currentOnDismiss()
                                     } else {
                                         swipe.animateTo(
                                             0f,
-                                            spring(dampingRatio = 0.75f, stiffness = 500f),
+                                            spring(dampingRatio = 0.78f, stiffness = 480f),
                                         )
                                     }
                                 }
