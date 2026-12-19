@@ -1,0 +1,83 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.systemui.statusbar.featurepods.popups.data.repository
+
+import android.content.Context
+import android.os.UserHandle
+import android.provider.Settings
+import android.service.notification.StatusBarNotification
+import android.view.Display
+import com.android.systemui.dagger.SysUISingleton
+import com.android.systemui.dagger.qualifiers.Application
+import com.android.systemui.islandevents.shared.CallNotificationInfo
+import com.android.systemui.statusbar.NotificationLockscreenUserManager
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class DynamicIslandState(
+    val canShowCalls: Boolean = false,
+    val callNotificationKeys: Set<String> = emptySet(),
+    val isScreenRecordingShown: Boolean = false,
+    val notificationKeys: Set<String> = emptySet(),
+)
+
+@SysUISingleton
+class DynamicIslandStateRepository
+@Inject
+constructor(
+    @Application private val context: Context,
+    private val lockscreenUserManager: NotificationLockscreenUserManager,
+) {
+    private val mutableStates = MutableStateFlow<Map<Int, DynamicIslandState>>(emptyMap())
+    val states = mutableStates.asStateFlow()
+
+    /** Whether the Penguin island can open a call card now, per display. */
+    private val penguinCanShowCalls = MutableStateFlow<Map<Int, Boolean>>(emptyMap())
+
+    fun setPenguinCanShowCalls(displayId: Int, canShow: Boolean) {
+        penguinCanShowCalls.update { it + (displayId to canShow) }
+    }
+
+    fun setState(displayId: Int, state: DynamicIslandState) {
+        mutableStates.update { it + (displayId to state) }
+    }
+
+    fun removeDisplay(displayId: Int) {
+        mutableStates.update { it - displayId }
+    }
+
+    fun shouldSuppressCallHeadsUp(sbn: StatusBarNotification): Boolean {
+        val canShowCalls =
+            penguinCanShowCalls.value[Display.DEFAULT_DISPLAY] == true &&
+                Settings.System.getIntForUser(
+                    context.contentResolver,
+                    PENGUIN_ISLAND_CALLS,
+                    0,
+                    UserHandle.USER_CURRENT,
+                ) != 0
+        if (!canShowCalls) return false
+        if (sbn.userId != UserHandle.USER_ALL && !lockscreenUserManager.isCurrentProfile(sbn.userId)) {
+            return false
+        }
+
+        return CallNotificationInfo.from(sbn) != null
+    }
+}
+
+private const val PENGUIN_ISLAND_CALLS = "status_bar_dynamic_island_calls"

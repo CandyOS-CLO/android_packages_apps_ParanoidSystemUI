@@ -45,6 +45,10 @@ import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.display.data.repository.DisplayPhoneModule;
 import com.android.systemui.display.ui.viewmodel.ConnectingDisplayViewModel;
 import com.android.systemui.display.wireless.dagger.WirelessConnectedDisplaysModule;
+import com.android.systemui.penguin.StatusBarIsland;
+import com.android.systemui.statusbar.quickactions.dynamicisland.media.MediaControlChipModule;
+import com.android.systemui.statusbar.quickactions.popups.ui.binder.DynamicIsland;
+import co.aospa.systemui.IslandCallHeadsUpStartable;
 import com.android.systemui.dock.DockManager;
 import com.android.systemui.dock.DockManagerImpl;
 import com.android.systemui.doze.DozeHost;
@@ -201,6 +205,7 @@ import javax.inject.Provider;
         CursorPositionModule.class,
         WirelessConnectedDisplaysModule.class,
         QuickActionsAvDataModule.class,
+        MediaControlChipModule.class,
 })
 public abstract class ParanoidSystemUIModule {
 
@@ -293,6 +298,14 @@ public abstract class ParanoidSystemUIModule {
     @Binds
     abstract FingerprintInteractiveToAuthProvider bindFingerprintInteractiveToAuthProviderImpl(
             FingerprintInteractiveToAuthProviderImpl impl);
+
+    @Binds
+    abstract StatusBarIsland bindStatusBarIsland(DynamicIsland impl);
+
+    @Binds
+    @IntoMap
+    @ClassKey(IslandCallHeadsUpStartable.class)
+    abstract CoreStartable bindIslandCallHeadsUpStartable(IslandCallHeadsUpStartable impl);
 
     /** */
     @Provides
