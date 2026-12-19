@@ -66,6 +66,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.android.systemui.statusbar.quickactions.popups.shared.DynamicIslandFeatureSettings
@@ -112,7 +113,7 @@ fun StatusBarDynamicIslandContainer(
                 } else {
                     0f
                 },
-            animationSpec = tween(300, easing = FastOutSlowInEasing),
+            animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
             label = "islandAppHandleShift",
         )
     val cos = false
@@ -207,7 +208,7 @@ fun StatusBarDynamicIslandContainer(
             switchInitialized = true
             return@LaunchedEffect
         }
-        switchScaleAnim.animateTo(0.92f, tween(40, easing = FastOutSlowInEasing))
+        switchScaleAnim.animateTo(0.92f, spring(dampingRatio = 0.82f, stiffness = 520f))
         switchScaleAnim.animateTo(
             1f,
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 650f),
@@ -312,8 +313,8 @@ fun StatusBarDynamicIslandContainer(
                 targetState = selectedChip.chipId,
                 transitionSpec = {
                     if (targetState == initialState) {
-                        fadeIn(animationSpec = tween(150)) togetherWith
-                            fadeOut(animationSpec = tween(150))
+                        fadeIn(spring(dampingRatio = 1f, stiffness = 460f)) togetherWith
+                            fadeOut(spring(dampingRatio = 1f, stiffness = 500f))
                     } else {
                         val slideDirection =
                             if (
@@ -324,14 +325,16 @@ fun StatusBarDynamicIslandContainer(
                             } else {
                                 -1
                             }
+                        val slideSpring =
+                            spring<IntOffset>(dampingRatio = 0.84f, stiffness = 420f)
                         (slideInHorizontally(
-                            animationSpec = tween(220),
+                            animationSpec = slideSpring,
                             initialOffsetX = { fullWidth -> slideDirection * fullWidth / 2 },
-                        ) + fadeIn(animationSpec = tween(180))) togetherWith
+                        ) + fadeIn(spring(dampingRatio = 1f, stiffness = 440f))) togetherWith
                             (slideOutHorizontally(
-                                animationSpec = tween(200),
+                                animationSpec = slideSpring,
                                 targetOffsetX = { fullWidth -> -slideDirection * fullWidth / 3 },
-                            ) + fadeOut(animationSpec = tween(140)))
+                            ) + fadeOut(spring(dampingRatio = 1f, stiffness = 520f)))
                     }
                 },
                 label = "dynamic_island_chip",

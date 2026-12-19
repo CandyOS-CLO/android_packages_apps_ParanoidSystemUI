@@ -362,28 +362,16 @@ fun StatusBarPopup(
                         )
                     }
                     launch {
-                        alpha.animateTo(
-                            1f,
-                            animationSpec = tween(190, easing = FastOutSlowInEasing),
-                        )
+                        alpha.animateTo(1f, spring(dampingRatio = 1f, stiffness = 440f))
                     }
                 }
             } else if (!isVisible) {
                 if (skipMotionOnDismiss) {
                     coroutineScope {
-                        launch {
-                            scaleX.animateTo(
-                                targetValue = 0.01f,
-                                animationSpec = tween(130),
-                            )
-                        }
-                        launch {
-                            scaleY.animateTo(
-                                targetValue = 0.01f,
-                                animationSpec = tween(130),
-                            )
-                        }
-                        launch { alpha.animateTo(0f, animationSpec = tween(120)) }
+                        val dismissSpring = spring<Float>(dampingRatio = 0.90f, stiffness = 540f)
+                        launch { scaleX.animateTo(0.01f, dismissSpring) }
+                        launch { scaleY.animateTo(0.01f, dismissSpring) }
+                        launch { alpha.animateTo(0f, spring(dampingRatio = 1f, stiffness = 580f)) }
                     }
                 } else {
                     coroutineScope {
@@ -410,7 +398,7 @@ fun StatusBarPopup(
                         launch {
                             translationY.animateTo(-16f, animationSpec = spring(stiffness = Spring.StiffnessMedium))
                         }
-                        launch { alpha.animateTo(0f, animationSpec = tween(160)) }
+                        launch { alpha.animateTo(0f, spring(dampingRatio = 1f, stiffness = 500f)) }
                     }
                 }
             }
@@ -660,12 +648,14 @@ fun StatusBarPopup(
                         contentKey = { it.chipId },
                         transitionSpec = {
                             val dir = if (pageDirection >= 0) 1 else -1
-                            (slideInHorizontally(animationSpec = tween(280)) { w -> dir * w } +
-                                fadeIn(animationSpec = tween(200))) togetherWith
-                                (slideOutHorizontally(animationSpec = tween(240)) { w -> -dir * w } +
-                                    fadeOut(animationSpec = tween(140))) using
+                            val pageSpring =
+                                spring<IntOffset>(dampingRatio = 0.84f, stiffness = 400f)
+                            (slideInHorizontally(pageSpring) { w -> dir * w } +
+                                fadeIn(spring(dampingRatio = 1f, stiffness = 440f))) togetherWith
+                                (slideOutHorizontally(pageSpring) { w -> -dir * w } +
+                                    fadeOut(spring(dampingRatio = 1f, stiffness = 520f))) using
                                 SizeTransform(clip = false) { _, _ ->
-                                    spring(dampingRatio = 0.9f, stiffness = 380f)
+                                    spring(dampingRatio = 0.86f, stiffness = 400f)
                                 }
                         },
                         label = "island_popup_pager",
