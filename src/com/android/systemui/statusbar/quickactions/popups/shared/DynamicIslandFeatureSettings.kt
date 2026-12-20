@@ -26,6 +26,7 @@ import android.provider.Settings
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.map
 
 object DynamicIslandFeatureSettings {
     /** Opt-in; independent of every AxDynamicBar setting. */
@@ -89,6 +90,9 @@ object DynamicIslandFeatureSettings {
     const val CARD_STYLE_COS = 0
     const val CARD_STYLE_IOS = 1
 
+    /** How wide the capsule is drawn, in percent of its default (70-140). */
+    const val PENGUIN_WIDTH_SCALE = "status_bar_dynamic_island_penguin_width_scale"
+
     const val POPUP_COLOR_MODE_DEFAULT = 0
     const val POPUP_COLOR_MODE_BLUR = 1
     const val POPUP_COLOR_MODE_SOLID_BLACK = 2
@@ -140,6 +144,10 @@ object DynamicIslandFeatureSettings {
             trySend(context.contentResolver.readDynamicIslandInt(key, defaultValue))
             awaitClose { context.contentResolver.unregisterContentObserver(observer) }
         }
+
+    /** A setting kept in percent, as a factor. */
+    fun observeDynamicIslandScale(context: Context, key: String): Flow<Float> =
+        observeDynamicIslandInt(context, key, 100).map { it.coerceIn(70, 140) / 100f }
 
     fun ContentResolver.readDynamicIslandFeatureEnabled(
         key: String,
