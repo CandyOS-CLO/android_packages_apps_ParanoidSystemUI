@@ -60,9 +60,11 @@ class SystemEventPopupMapper @Inject constructor(
 
         val divider = context.resources.getInteger(R.integer.config_currentInfoDivider).coerceAtLeast(1)
         val locale = context.resources.configuration.locales[0]
+        val maxCurrent = intent.getIntExtra(BatteryManager.EXTRA_MAX_CHARGING_CURRENT, -1)
+        val temperature = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
         val voltage = intent.getIntExtra(BatteryManager.EXTRA_MAX_CHARGING_VOLTAGE, -1)
         return buildList {
-            val currentMa = status.maxChargingCurrent / divider
+            val currentMa = maxCurrent.toFloat() / divider
             if (currentMa > 0f) {
                 val useAmps = currentMa >= 1000f
                 add(ChargingDetailModel(
@@ -82,14 +84,14 @@ class SystemEventPopupMapper @Inject constructor(
             if (voltage > 0) {
                 add(ChargingDetailModel(
                     label = context.getString(PenguinR.string.dynamic_island_charging_voltage),
-                    value = String.format(locale, "%.1f", status.maxChargingVoltage / 1000000f),
+                    value = String.format(locale, "%.1f", voltage / 1000000f),
                     unit = "V",
                 ))
             }
-            if (status.temperature > 0f) {
+            if (temperature > 0) {
                 add(ChargingDetailModel(
                     label = context.getString(PenguinR.string.dynamic_island_charging_temperature),
-                    value = String.format(locale, "%.1f", status.temperature / 10f),
+                    value = String.format(locale, "%.1f", temperature / 10f),
                     unit = "°C",
                 ))
             }

@@ -36,11 +36,12 @@ import com.android.systemui.common.shared.model.Icon as UiIcon
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.dagger.qualifiers.Background
-import com.android.systemui.media.NotificationMediaManager
 import com.android.systemui.media.controls.shared.model.MediaAction
 import com.android.systemui.media.controls.shared.model.MediaButton
 import com.android.systemui.media.controls.shared.model.MediaData
+import com.android.systemui.media.controls.shared.model.getActionById
 import com.android.systemui.media.remedia.data.model.MediaDataModel
+import com.android.systemui.media.remedia.data.model.MediaDataUtils
 import com.android.systemui.media.remedia.data.repository.MediaRepositoryImpl
 import com.android.systemui.media.remedia.shared.flag.MediaControlsInComposeFlag
 import com.android.systemui.media.remedia.shared.model.MediaSessionState
@@ -318,8 +319,8 @@ private fun MediaDataModel.toMediaControlState(
         model =
             MediaControlChipModel(
                 packageName = packageName,
-                appIcon = appIcon,
-                artworkIcon = background ?: appIcon,
+                appIcon = appIconModel.appIcon,
+                artworkIcon = background ?: appIconModel.appIcon,
                 appName = appName,
                 artistName = subtitle,
                 songName = title,
@@ -414,7 +415,7 @@ private fun PendingIntent?.toAction(
                     null,
                 )
             } else {
-                activityStarter.postStartActivityDismissingKeyguard(pendingIntent, null)
+                activityStarter.postStartActivityDismissingKeyguard(pendingIntent)
             }
         }
     }
@@ -548,7 +549,7 @@ private fun MediaController.resolvePlaybackInfo(context: Context): PlaybackInfo 
 
 private fun PlaybackState.computeActualPosition(durationMs: Long): Long {
     var currentPosition = position.coerceAtLeast(0L)
-    if (NotificationMediaManager.isPlayingState(state) && lastPositionUpdateTime > 0L) {
+    if (MediaDataUtils.isPlayingState(state) && lastPositionUpdateTime > 0L) {
         currentPosition =
             ((playbackSpeed * (SystemClock.elapsedRealtime() - lastPositionUpdateTime)).toLong() +
                     position)
@@ -562,7 +563,7 @@ private fun PlaybackState.toPlayPauseAction(
     controller: MediaController,
 ): MediaAction? {
     return when {
-        NotificationMediaManager.isPlayingState(state) && supportsPlaybackAction(PlaybackState.ACTION_PAUSE) ->
+        MediaDataUtils.isPlayingState(state) && supportsPlaybackAction(PlaybackState.ACTION_PAUSE) ->
             MediaAction(
                 icon = context.getDrawable(R.drawable.ic_media_pause_button),
                 action = Runnable { controller.togglePlayPause() },
@@ -582,7 +583,7 @@ private fun PlaybackState.toPlayPauseAction(
 
 // The action outlives the playback state it was built for, so decide at click time.
 private fun MediaController.togglePlayPause() {
-    if (playbackState?.let { NotificationMediaManager.isPlayingState(it.state) } == true) {
+    if (playbackState?.let { MediaDataUtils.isPlayingState(it.state) } == true) {
         transportControls.pause()
     } else {
         transportControls.play()

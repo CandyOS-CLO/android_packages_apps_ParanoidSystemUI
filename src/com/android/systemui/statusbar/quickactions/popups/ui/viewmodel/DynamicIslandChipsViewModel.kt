@@ -39,7 +39,6 @@ import com.android.systemui.statusbar.quickactions.alarm.ui.viewmodel.AlarmPopup
 import com.android.systemui.statusbar.quickactions.flashlight.ui.viewmodel.FlashlightPopupChipViewModel
 import com.android.systemui.statusbar.quickactions.livescore.ui.viewmodel.LiveScorePopupChipViewModel
 import com.android.systemui.statusbar.quickactions.dynamicisland.media.ui.viewmodel.MediaControlChipViewModel
-import com.android.systemui.statusbar.quickactions.popups.StatusBarPopupChips
 import com.android.systemui.statusbar.quickactions.popups.shared.DynamicIslandFeatureSettings.LOCKSCREEN
 import com.android.systemui.statusbar.quickactions.popups.shared.DynamicIslandFeatureSettings.readDynamicIslandFeatureEnabled
 import com.android.systemui.statusbar.quickactions.popups.ui.model.PopupChipId
@@ -270,25 +269,14 @@ constructor(
 
         val bundle = incomingPopupChipBundle
         val candidateChips =
-            if (StatusBarPopupChips.isEnabled) {
-                listOfNotNull(
-                    bundle.media,
-                    bundle.screenRecord,
-                    bundle.liveScore,
-                    bundle.stopwatch,
-                    bundle.alarm,
-                    bundle.flashlight,
-                )
-            } else {
-                listOfNotNull(
-                    bundle.media,
-                    bundle.screenRecord,
-                    bundle.liveScore,
-                    bundle.stopwatch,
-                    bundle.alarm,
-                    bundle.flashlight,
-                )
-            }
+            listOfNotNull(
+                bundle.media,
+                bundle.screenRecord,
+                bundle.liveScore,
+                bundle.stopwatch,
+                bundle.alarm,
+                bundle.flashlight,
+            )
 
         val openApp = if (isOnLockscreen) null else foregroundPackage
         (systemEventChips.chips + candidateChips.filterIsInstance<PopupChipModel.Shown>() +

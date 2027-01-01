@@ -172,4 +172,3 @@ private fun createSeekBar(context: Context, @Suppress("UNUSED_PARAMETER") style:
                     setTint(Color.WHITE)
                 }
             }
-    }

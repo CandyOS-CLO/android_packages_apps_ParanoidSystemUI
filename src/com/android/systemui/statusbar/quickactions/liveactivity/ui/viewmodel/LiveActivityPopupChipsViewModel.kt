@@ -14,7 +14,7 @@ import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.android.systemui.statusbar.notification.shared.Metric
+import com.android.systemui.notifications.shared.Metric
 import java.util.Locale
 import android.app.Notification
 import android.content.Context
@@ -34,7 +34,7 @@ import com.android.systemui.statusbar.NotificationLockscreenUserManager
 import com.android.systemui.statusbar.chips.notification.domain.interactor.StatusBarNotificationChipsInteractor
 import com.android.systemui.statusbar.chips.notification.domain.model.NotificationChipModel
 import com.android.systemui.statusbar.notification.collection.notifcollection.CommonNotifCollection
-import com.android.systemui.statusbar.notification.promoted.shared.model.PromotedNotificationContentModel
+import com.android.systemui.notifications.content.shared.model.PromotedNotificationContentModel
 import com.android.systemui.statusbar.policy.KeyguardStateController
 import com.android.systemui.statusbar.quickactions.liveactivity.shared.model.LiveActivityPopupModel
 import com.android.systemui.statusbar.quickactions.liveactivity.shared.model.LiveActivityTime
@@ -170,7 +170,7 @@ constructor(
             title =
                 (content.title ?: metric?.label)?.toString()?.takeIf { it.isNotBlank() },
             text = content.text?.toString()?.takeIf { it.isNotBlank() },
-            shortText = (content.shortCriticalText ?: metricText)?.takeIf { it.isNotBlank() },
+            shortText = (notification.shortCriticalText ?: metricText)?.takeIf { it.isNotBlank() },
             time = time,
             progress = progress?.coerceIn(0f, 1f),
             indeterminate = indeterminate,

@@ -115,7 +115,6 @@ private fun Modifier.plainBlurBehind(
                 else -> 0f
             }
         blur.setVisible(true, false)
-        blur.setMaterial(PLAIN_BLUR)
         blur.setColor(overlayColor)
         blur.alpha = (glassAlpha().coerceIn(0f, 1f) * 255).roundToInt()
         blur.setBlurRadius(maxOf(1, (radius.toPx() * blurStrength / 100f).toInt()))
@@ -222,8 +221,6 @@ fun PopupSurface(
         }
     }
 }
-
-private const val PLAIN_BLUR = -1
 
 /**
  * Pitch black across the top of the card, where it comes out of the island and covers the camera,

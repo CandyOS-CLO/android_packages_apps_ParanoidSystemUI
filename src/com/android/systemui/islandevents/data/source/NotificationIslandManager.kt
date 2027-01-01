@@ -169,6 +169,8 @@ constructor(
             ) = handleNotificationPosted(sbn)
 
             override fun onNotificationRankingUpdate(rankingMap: RankingMap) {}
+
+            override fun onNotificationsInitialized() {}
         }
 
     private fun handleNotificationRemoved(sbn: StatusBarNotification) {
